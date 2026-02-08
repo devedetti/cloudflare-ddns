@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// ValidateIP checks that the string is a valid IP address (IPv4 or IPv6)
+// ValidateIP checks that the string is a valid IPv4 address
 // Parameter: ip - string with the supposed IP address
 // Returns: error if not valid, nil if valid
 func ValidateIP(ip string) error {

@@ -106,7 +106,7 @@ USAGE:
 
 ARGUMENTS:
     <domain>    Domain name to update (must be in configuration)
-    <ip>        New IP address (IPv4 or IPv6)
+    <ip>        New IP address (IPv4)
 
 EXAMPLES:
     cloudflare-ddns pepito.example.com 203.0.113.45

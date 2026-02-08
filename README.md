@@ -9,7 +9,7 @@ Herramienta de línea de comandos para actualizar registros DNS de Cloudflare. S
 - Soporta múltiples dominios/subdominios (incluso en diferentes zonas de Cloudflare)
 - Configuración externa en formato INI simple
 - Binario estático (sin dependencias) ideal para Alpine Linux
-- Validación de IPs (IPv4 e IPv6)
+- Validación de IPs (IPv4)
 - Mensajes de error claros
 - Código simple y bien documentado
 
@@ -267,7 +267,6 @@ type Request struct {
 ### Error: "'X' no es una dirección IP válida"
 - Verificar que la IP tenga formato válido
 - Ejemplo válido IPv4: `203.0.113.45`
-- Ejemplo válido IPv6: `2001:db8::1`
 
 ### Error de API "Authentication error" o "Invalid token"
 - Verificar que el API token sea correcto

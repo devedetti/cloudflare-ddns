@@ -9,7 +9,7 @@ Command-line tool to update Cloudflare DNS records. Supports multiple domains an
 - Supports multiple domains/subdomains (even in different Cloudflare zones)
 - External configuration in simple INI format
 - Static binary (no dependencies) ideal for Alpine Linux
-- IP validation (IPv4 and IPv6)
+- IP validation (IPv4)
 - Clear error messages
 - Simple and well-documented code
 
@@ -267,7 +267,6 @@ type Request struct {
 ### Error: "'X' is not a valid IP address"
 - Verify the IP has valid format
 - Valid IPv4 example: `203.0.113.45`
-- Valid IPv6 example: `2001:db8::1`
 
 ### API error "Authentication error" or "Invalid token"
 - Verify the API token is correct
