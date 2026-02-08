@@ -100,9 +100,9 @@ jobs:
         id: notes
         run: |
           cat > release_notes.md << 'EOF'
-          ## Instalación
+          ## Installation
 
-          Descarga el binario apropiado para tu sistema:
+          Download the appropriate binary for your system:
 
           **Linux AMD64:**
           ```bash
@@ -118,21 +118,21 @@ jobs:
           sudo mv cloudflare-ddns-linux-arm64 /usr/local/bin/cloudflare-ddns
           ```
 
-          ## Verificar Instalación
+          ## Verify Installation
           ```bash
           cloudflare-ddns --version
           cloudflare-ddns --help
           ```
 
-          ## Verificación de Checksum
-          Descarga el archivo `.sha256` y verifica:
+          ## Checksum Verification
+          Download the `.sha256` file and verify:
           ```bash
           sha256sum -c cloudflare-ddns-linux-amd64.sha256
           ```
 
-          ## Contenido
-          - Binarios estáticos (sin dependencias)
-          - Optimizados para tamaño y rendimiento
+          ## Contents
+          - Static binaries (no dependencies)
+          - Optimized for size and performance
           - Built with Go 1.25
           EOF
 
