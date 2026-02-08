@@ -1,0 +1,152 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write  # Required for creating releases and uploading assets
+
+jobs:
+  build:
+    name: Build and Release
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            output: cloudflare-ddns-linux-amd64
+          - goos: linux
+            goarch: arm64
+            output: cloudflare-ddns-linux-arm64
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for git describe
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'  # Use same major.minor as project
+          check-latest: true
+
+      - name: Extract version from tag
+        id: version
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/}
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "Building version: ${VERSION}"
+
+      - name: Build binary
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 0
+        run: |
+          go build \
+            -a \
+            -trimpath \
+            -ldflags="-s -w -extldflags '-static' -X 'main.Version=${{ steps.version.outputs.version }}' -X 'main.BuildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)' -X 'main.GitCommit=$(git rev-parse --short HEAD)'" \
+            -o ${{ matrix.output }} \
+            .
+
+      - name: Verify binary
+        run: |
+          file ${{ matrix.output }}
+          ls -lh ${{ matrix.output }}
+          if [ "${{ matrix.goos }}" = "linux" ] && [ "${{ matrix.goarch }}" = "amd64" ]; then
+            ./${{ matrix.output }} --help || true
+          fi
+
+      - name: Generate checksum
+        run: |
+          sha256sum ${{ matrix.output }} > ${{ matrix.output }}.sha256
+          cat ${{ matrix.output }}.sha256
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.output }}
+          path: |
+            ${{ matrix.output }}
+            ${{ matrix.output }}.sha256
+
+  release:
+    name: Create Release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Extract version from tag
+        id: version
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/}
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+
+      - name: Generate release notes
+        id: notes
+        run: |
+          cat > release_notes.md << 'EOF'
+          ## Instalación
+
+          Descarga el binario apropiado para tu sistema:
+
+          **Linux AMD64:**
+          ```bash
+          curl -LO https://github.com/devedetti/cloudflare-ddns/releases/download/${{ steps.version.outputs.version }}/cloudflare-ddns-linux-amd64
+          chmod +x cloudflare-ddns-linux-amd64
+          sudo mv cloudflare-ddns-linux-amd64 /usr/local/bin/cloudflare-ddns
+          ```
+
+          **Linux ARM64:**
+          ```bash
+          curl -LO https://github.com/devedetti/cloudflare-ddns/releases/download/${{ steps.version.outputs.version }}/cloudflare-ddns-linux-arm64
+          chmod +x cloudflare-ddns-linux-arm64
+          sudo mv cloudflare-ddns-linux-arm64 /usr/local/bin/cloudflare-ddns
+          ```
+
+          ## Verificar Instalación
+          ```bash
+          cloudflare-ddns --version
+          cloudflare-ddns --help
+          ```
+
+          ## Verificación de Checksum
+          Descarga el archivo `.sha256` y verifica:
+          ```bash
+          sha256sum -c cloudflare-ddns-linux-amd64.sha256
+          ```
+
+          ## Contenido
+          - Binarios estáticos (sin dependencias)
+          - Optimizados para tamaño y rendimiento
+          - Built with Go 1.25
+          EOF
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            artifacts/cloudflare-ddns-linux-amd64/cloudflare-ddns-linux-amd64
+            artifacts/cloudflare-ddns-linux-amd64/cloudflare-ddns-linux-amd64.sha256
+            artifacts/cloudflare-ddns-linux-arm64/cloudflare-ddns-linux-arm64
+            artifacts/cloudflare-ddns-linux-arm64/cloudflare-ddns-linux-arm64.sha256
+          body_path: release_notes.md
+          draft: false
+          prerelease: false
+          generate_release_notes: true  # Auto-generate from commits
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

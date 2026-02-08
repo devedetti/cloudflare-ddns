@@ -5,6 +5,13 @@ import (
 	"os"
 )
 
+// Version information (injected at build time via ldflags)
+var (
+	Version   = "dev"      // e.g., "v1.0.0"
+	BuildDate = "unknown"  // e.g., "2024-01-15T10:30:00Z"
+	GitCommit = "unknown"  // e.g., "a1b2c3d"
+)
+
 // Default configuration file path
 // Can be overridden with the CLOUDFLARE_DDNS_CONFIG environment variable
 const defaultConfigPath = "/etc/cloudflare-ddns/config.conf"
@@ -29,6 +36,14 @@ func run() int {
 	// Check if help was requested
 	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help" || args[0] == "help") {
 		printUsage()
+		return 0
+	}
+
+	// Check for version flag
+	if len(args) == 1 && (args[0] == "-v" || args[0] == "--version" || args[0] == "version") {
+		fmt.Printf("cloudflare-ddns version %s\n", Version)
+		fmt.Printf("Built: %s\n", BuildDate)
+		fmt.Printf("Commit: %s\n", GitCommit)
 		return 0
 	}
 
@@ -100,9 +115,12 @@ func run() int {
 // printUsage displays the help message
 func printUsage() {
 	fmt.Fprintf(os.Stderr, `cloudflare-ddns - Update Cloudflare DNS records
+Version: %s (commit: %s, built: %s)
 
 USAGE:
     cloudflare-ddns <domain> <ip>
+    cloudflare-ddns --version
+    cloudflare-ddns --help
 
 ARGUMENTS:
     <domain>    Domain name to update (must be in configuration)
@@ -135,5 +153,5 @@ EXIT CODES:
     1    Validation error (invalid IP or domain)
     2    Configuration error (file not found or domain not configured)
     3    API error (failed to communicate with Cloudflare)
-`)
+`, Version, GitCommit, BuildDate)
 }

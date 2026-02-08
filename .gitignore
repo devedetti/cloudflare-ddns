@@ -1,0 +1,22 @@
+# Binaries
+cloudflare-ddns
+cloudflare-ddns-linux-*
+*.exe
+
+# Checksums
+*.sha256
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test configs
+test/
+*.conf
+!examples/*.conf

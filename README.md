@@ -15,33 +15,48 @@ Herramienta de línea de comandos para actualizar registros DNS de Cloudflare. S
 
 ## Instalación
 
-### Opción 1: Compilar desde código fuente
+### Opción 1: Descargar binario pre-compilado (Recomendado)
 
+Descarga el binario para tu arquitectura desde la [página de releases](https://github.com/devedetti/cloudflare-ddns/releases/latest):
+
+**Linux AMD64:**
 ```bash
-# Clonar o descargar el proyecto
-cd cloudflare-ddns
-
-# Compilar (requiere Go instalado)
-go build -o cloudflare-ddns
-
-# Copiar el binario a una ubicación en el PATH
-sudo cp cloudflare-ddns /usr/local/bin/
-sudo chmod +x /usr/local/bin/cloudflare-ddns
+curl -LO https://github.com/devedetti/cloudflare-ddns/releases/latest/download/cloudflare-ddns-linux-amd64
+chmod +x cloudflare-ddns-linux-amd64
+sudo mv cloudflare-ddns-linux-amd64 /usr/local/bin/cloudflare-ddns
 ```
 
-### Opción 2: Compilar binario estático para Alpine Linux
+**Linux ARM64 (Raspberry Pi, servidores ARM):**
+```bash
+curl -LO https://github.com/devedetti/cloudflare-ddns/releases/latest/download/cloudflare-ddns-linux-arm64
+chmod +x cloudflare-ddns-linux-arm64
+sudo mv cloudflare-ddns-linux-arm64 /usr/local/bin/cloudflare-ddns
+```
+
+**Verificar instalación:**
+```bash
+cloudflare-ddns --version
+cloudflare-ddns --help
+```
+
+**Verificar checksum (opcional pero recomendado):**
+```bash
+curl -LO https://github.com/devedetti/cloudflare-ddns/releases/latest/download/cloudflare-ddns-linux-amd64.sha256
+sha256sum -c cloudflare-ddns-linux-amd64.sha256
+```
+
+### Opción 2: Compilar desde código fuente
 
 ```bash
-# Compilar con flags para binario estático
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -a -ldflags '-extldflags "-static"' -o cloudflare-ddns
+# Clonar el repositorio
+git clone https://github.com/devedetti/cloudflare-ddns.git
+cd cloudflare-ddns
 
-# Verificar que es estático
-ldd cloudflare-ddns  # Debe decir "not a dynamic executable"
-file cloudflare-ddns # Debe decir "statically linked"
+# Compilar usando Makefile
+make build-static
 
-# Copiar a Alpine
-sudo cp cloudflare-ddns /usr/local/bin/
-sudo chmod +x /usr/local/bin/cloudflare-ddns
+# Instalar
+sudo make install
 ```
 
 ## Configuración
@@ -314,6 +329,41 @@ CLOUDFLARE_DDNS_CONFIG=test/config.conf ./cloudflare-ddns test.example.com 1.2.3
 ## Contribuir
 
 Pull requests son bienvenidos. Para cambios grandes, por favor abrir un issue primero para discutir los cambios.
+
+## Releases y Versionado
+
+Este proyecto usa releases automáticas con GitHub Actions:
+
+- **Tags**: Cada release se marca con un tag semántico (ej: `v1.0.0`, `v1.2.3`)
+- **Binarios**: Pre-compilados para Linux AMD64 y ARM64
+- **Optimizados**: Binarios estáticos sin dependencias (~6MB)
+- **Checksums**: Cada binario incluye SHA256 checksum
+- **Cambios**: Ver las release notes en la [página de releases](https://github.com/devedetti/cloudflare-ddns/releases)
+
+### Crear un Release (para mantenedores)
+
+```bash
+# 1. Hacer cambios y commitear
+git add .
+git commit -m "Add new feature"
+git push origin main
+
+# 2. Crear tag con el nuevo número de versión
+git tag -a v1.1.0 -m "Release v1.1.0: Descripción de cambios"
+
+# 3. Push del tag (esto activa el workflow de CI/CD)
+git push origin v1.1.0
+
+# GitHub Actions automáticamente:
+# - Compilará los binarios optimizados
+# - Creará el GitHub Release
+# - Subirá los binarios como assets
+```
+
+**Versionado Semántico:**
+- **PATCH** (v1.0.X): Bug fixes, sin cambios de API
+- **MINOR** (v1.X.0): Nuevas características, compatible con versión anterior
+- **MAJOR** (vX.0.0): Cambios que rompen compatibilidad
 
 ## Licencia
 
