@@ -20,3 +20,8 @@ Thumbs.db
 test/
 *.conf
 !examples/*.conf
+
+# Test coverage
+coverage.out
+coverage.html
+*.coverprofile

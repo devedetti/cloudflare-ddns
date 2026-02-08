@@ -1,5 +1,10 @@
 # cloudflare-ddns
 
+[![Tests](https://github.com/devedetti/cloudflare-ddns/actions/workflows/test.yml/badge.svg)](https://github.com/devedetti/cloudflare-ddns/actions/workflows/test.yml)
+[![Go Report Card](https://goreportcard.com/badge/github.com/devedetti/cloudflare-ddns)](https://goreportcard.com/report/github.com/devedetti/cloudflare-ddns)
+[![Release](https://img.shields.io/github/v/release/devedetti/cloudflare-ddns)](https://github.com/devedetti/cloudflare-ddns/releases/latest)
+[![Go Version](https://img.shields.io/badge/go-1.25-00ADD8?logo=go)](https://go.dev/)
+
 **[English version](README.en.md)**
 
 Herramienta de línea de comandos para actualizar registros DNS de Cloudflare. Soporta múltiples dominios y subdominios con configuración externa.
