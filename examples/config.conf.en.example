@@ -1,0 +1,83 @@
+# cloudflare-ddns configuration file
+# This file should be copied to: /etc/cloudflare-ddns/config.conf
+# Recommended permissions: sudo chmod 600 /etc/cloudflare-ddns/config.conf
+
+# =============================================================================
+# GLOBAL SECTION - Cloudflare API Token
+# =============================================================================
+# The API token can be obtained from: https://dash.cloudflare.com/profile/api-tokens
+# Required permissions: Zone.DNS (Edit)
+[global]
+api_token=your_cloudflare_token_here
+
+# =============================================================================
+# DOMAIN SECTIONS
+# =============================================================================
+# Each domain/subdomain has its own section
+# The section name must be exactly the domain name
+
+# Example 1: Subdomain in example.com
+[pepito.example.com]
+# Zone ID: Found in Cloudflare dashboard -> example.com -> Overview (right column)
+zone_id=abc123def456ghi789
+
+# Record ID: Obtained via API or by inspecting requests in the dashboard
+# To get it: https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records
+record_id=xyz789uvw012klm345
+
+# TTL: Time To Live in seconds (how long the record is cached)
+# Common values: 120 (2 min), 300 (5 min), 3600 (1 hour), 86400 (1 day)
+# 1 = automatic (follows the zone's TTL)
+ttl=120
+
+# Proxied: Whether traffic goes through Cloudflare's proxy/CDN
+# true = traffic goes through Cloudflare (DDoS protection, SSL, etc)
+# false = DNS only (IP is directly visible)
+proxied=false
+
+# Example 2: Subdomain in another domain (different zone)
+[vpn.otherdomain.com]
+zone_id=different_zone_id_here
+record_id=different_record_id_here
+ttl=300
+proxied=true
+
+# Example 3: Personal subdomain
+[home.mydomain.net]
+zone_id=another_zone_id
+record_id=another_record_id
+ttl=120
+proxied=false
+
+# =============================================================================
+# HOW TO GET THE ZONE ID
+# =============================================================================
+# 1. Go to https://dash.cloudflare.com
+# 2. Select your domain
+# 3. On the Overview page, the right column shows the "Zone ID"
+
+# =============================================================================
+# HOW TO GET THE RECORD ID
+# =============================================================================
+# Option 1: Via API (recommended)
+#   curl -X GET "https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records" \
+#        -H "Authorization: Bearer {api_token}" \
+#        -H "Content-Type: application/json" | jq
+#
+#   Look in the response for the record you want to update and copy its "id"
+
+# Option 2: Via browser developer tools
+#   1. Go to Cloudflare dashboard -> DNS
+#   2. Open developer tools (F12)
+#   3. Go to the Network tab
+#   4. Edit any DNS record
+#   5. In Network you'll see the requests, look for the one that says "dns_records/{id}"
+#   6. That {id} is the RECORD_ID
+
+# =============================================================================
+# ADDITIONAL NOTES
+# =============================================================================
+# - Lines starting with # are comments
+# - Spaces around = are ignored: "key=value" and "key = value" are the same
+# - Section names are case-sensitive: [Example.com] ≠ [example.com]
+# - The file must have restrictive permissions for security: chmod 600
