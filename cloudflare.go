@@ -29,6 +29,8 @@ type cloudflareResponse struct {
 	} `json:"errors"` // Array of errors (if any)
 }
 
+const defaultCloudflareAPI = "https://api.cloudflare.com/client/v4"
+
 // UpdateDNSRecord updates a DNS record in Cloudflare
 // Parameters:
 //   - domain: name of the domain to update
@@ -38,10 +40,32 @@ type cloudflareResponse struct {
 //
 // Returns: error if it fails, nil if successful
 func UpdateDNSRecord(domain, ip string, cfg DomainConfig, apiToken string) error {
+	return updateDNSRecordImpl(defaultCloudflareAPI, domain, ip, cfg, apiToken, nil)
+}
+
+// updateDNSRecordImpl is the internal implementation that allows dependency injection for testing
+// Parameters:
+//   - baseURL: base URL for the Cloudflare API (allows pointing to test server)
+//   - domain: name of the domain to update
+//   - ip: new IP address
+//   - cfg: domain configuration (zone_id, record_id, etc)
+//   - apiToken: Cloudflare authentication token
+//   - client: HTTP client to use (if nil, creates a default one)
+//
+// Returns: error if it fails, nil if successful
+func updateDNSRecordImpl(baseURL, domain, ip string, cfg DomainConfig, apiToken string, client *http.Client) error {
+	// If no client provided, create default one
+	if client == nil {
+		client = &http.Client{
+			Timeout: 10 * time.Second,
+		}
+	}
+
 	// Build the Cloudflare endpoint URL
 	// %s is a placeholder that gets replaced with values
 	url := fmt.Sprintf(
-		"https://api.cloudflare.com/client/v4/zones/%s/dns_records/%s",
+		"%s/zones/%s/dns_records/%s",
+		baseURL,
 		cfg.ZoneID,
 		cfg.RecordID,
 	)
@@ -72,12 +96,6 @@ func UpdateDNSRecord(domain, ip string, cfg DomainConfig, apiToken string) error
 	// Add required headers
 	req.Header.Set("Authorization", "Bearer "+apiToken) // Authentication
 	req.Header.Set("Content-Type", "application/json")  // Content type
-
-	// Create an HTTP client with timeout
-	// If the request takes more than 10 seconds, cancel it
-	client := &http.Client{
-		Timeout: 10 * time.Second,
-	}
 
 	// Send the request
 	resp, err := client.Do(req)

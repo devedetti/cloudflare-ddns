@@ -52,6 +52,7 @@ clean:
 	rm -f $(BINARY_NAME)
 	rm -f $(BINARY_NAME)-linux-*
 	rm -f *.sha256
+	rm -f coverage.out coverage.html *.coverprofile
 
 # Install to local system
 install: build-static
